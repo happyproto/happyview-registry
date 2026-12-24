@@ -1,0 +1,27 @@
+---
+import Button from '@happyview/design-system/astro/Button.astro'
+import Dialog from '@happyview/design-system/astro/Dialog.astro'
+import Field from '@happyview/design-system/astro/Field.astro'
+import Input from '@happyview/design-system/astro/Input.astro'
+---
+
+<Dialog id="dashboard-dialog" title="Your dashboard" description="none">
+  <form id="dashboard-form" class="hv-stack" novalidate data-astro-reload>
+    <Field label="Dashboard address" helper="Your HappyView instance's URL, or the address of its Plugins page.">
+      <Input id="dashboard-address" name="address" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://appview.example.com" required />
+    </Field>
+    <p class="hv-field-error" role="alert" id="dashboard-error" hidden></p>
+    <p class="hv-sub">Install opens the plugin there. The dashboard shows what it can do and asks before installing. It needs HappyView 3.</p>
+  </form>
+  <Fragment slot="actions">
+    <Button variant="ghost" data-dashboard-forget hidden>Forget</Button>
+    <Button data-hv-close="cancel">Cancel</Button>
+    <Button variant="primary" type="submit" form="dashboard-form" data-dashboard-save>Save</Button>
+  </Fragment>
+</Dialog>
+
+<script>
+  import { dashboardDialog } from '../scripts/install'
+
+  dashboardDialog()
+</script>

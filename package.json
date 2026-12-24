@@ -1,0 +1,23 @@
+{
+  "name": "registry.happyview.dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 5861",
+    "build": "astro build",
+    "preview": "astro preview --port 5861",
+    "check": "astro check",
+    "test": "bun test src"
+  },
+  "dependencies": {
+    "@happyview/design-system": "1.15.1",
+    "astro": "7.4.4",
+    "micromark": "^4.0.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/bun": "^1.4.2",
+    "playwright-core": "^1.64.1",
+    "typescript": "^5.7.0"
+  }
+}

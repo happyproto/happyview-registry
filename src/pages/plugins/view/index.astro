@@ -1,0 +1,40 @@
+---
+import PanelTabs from '@happyview/design-system/astro/PanelTabs.astro'
+import State from '@happyview/design-system/astro/State.astro'
+import Base from '../../../layouts/Base.astro'
+import '../../../styles/registry.css'
+---
+
+<Base title="HappyView plugin" description="A HappyView plugin: its versions, changelog, and what it can do." shell>
+  <div class="reg-page" data-screen="plugin">
+    <div data-slot="state">
+      <State kind="skeleton" label="Reading the registry" rows={5} />
+    </div>
+    <div data-part="plugin" hidden>
+      <div data-slot="header"></div>
+      <div data-slot="notice"></div>
+      <div data-slot="facts"></div>
+      <PanelTabs
+        id="plugin-tab"
+        label="This plugin"
+        class="reg-tabs"
+        tabs={[
+          { key: 'overview', label: 'Overview' },
+          { key: 'permissions', label: 'Permissions' },
+          { key: 'versions', label: 'Versions' },
+        ]}
+      >
+        <div slot="overview" data-panel="overview"></div>
+        <div slot="permissions" data-panel="permissions"></div>
+        <div slot="versions" data-panel="versions"></div>
+      </PanelTabs>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+  import { plugin } from '../../../scripts/plugin'
+
+  onPage(plugin)
+</script>

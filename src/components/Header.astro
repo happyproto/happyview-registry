@@ -1,0 +1,14 @@
+---
+import Logotype from '@happyview/design-system/astro/Logotype.astro'
+import SiteHeader from '@happyview/design-system/astro/SiteHeader.astro'
+import ThemeSwitch from '@happyview/design-system/astro/ThemeSwitch.astro'
+import logotype from '../assets/logotype.svg?raw'
+import { THEME_KEY, nav } from '../site'
+---
+
+<SiteHeader links={[...nav]} current="plugins" tag="plugins" wrapAt="50rem">
+  <Logotype slot="brand" svg={logotype} alt="HappyView" />
+  <Fragment slot="actions">
+    <ThemeSwitch storageKey={THEME_KEY} />
+  </Fragment>
+</SiteHeader>

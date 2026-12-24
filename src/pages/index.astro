@@ -1,0 +1,41 @@
+---
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SearchField from '@happyview/design-system/astro/SearchField.astro'
+import Segmented from '@happyview/design-system/astro/Segmented.astro'
+import State from '@happyview/design-system/astro/State.astro'
+import Switch from '@happyview/design-system/astro/Switch.astro'
+import Base from '../layouts/Base.astro'
+import '../styles/registry.css'
+
+const types = [
+  { value: '', label: 'All' },
+  { value: 'library', label: 'Library' },
+  { value: 'auth', label: 'Auth' },
+  { value: 'interpreter', label: 'Interpreter' },
+]
+---
+
+<Base title="HappyView plugins" description="Find HappyView plugins: libraries, sign-in providers, and script interpreters, with what each one can do. Install them on your own instance.">
+  <div class="reg-page" data-screen="browse">
+    <PageIntro
+      title="Plugins"
+      lede="Libraries, sign-in providers, and script languages for HappyView, published on atproto. Each page shows what a plugin can reach before you install it."
+    />
+    <div class="reg-toolbar">
+      <SearchField label="Search plugins" hideLabel wide placeholder="Search by name, keyword, or publisher" data-filter="q" />
+      <Segmented label="Plugin type" options={types} value="" data-filter="type" />
+      <Switch label="Show retired" data-filter="retired" class="reg-retired" />
+    </div>
+    <p class="reg-count hv-sub" role="status" data-slot="count"></p>
+    <div data-slot="list">
+      <State kind="skeleton" label="Reading the registry" rows={6} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+  import { browse } from '../scripts/browse'
+
+  onPage(browse)
+</script>

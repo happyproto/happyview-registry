@@ -1,0 +1,28 @@
+# registry.happyview.dev
+
+The HappyView plugin registry, for browsing: every plugin, what it can do, and an Install button that opens it on your own instance's dashboard.
+
+The site is a static shell. Plugin data comes from the registry (`https://api.happyproto.at/xrpc/`) in the browser on each visit, so a newly published plugin or version shows up without a deploy.
+
+## Pages
+
+- `/`: every plugin, with search, a type filter, and retired plugins on request. The filters are kept in the query string.
+- `/plugins/<did or handle>/<name>/`: one plugin. Every such path is the same file, `/plugins/view/index.html`, served by a 200 rewrite in `dist/_redirects` (see `src/integrations/shell.ts`). The dev server does the same rewrite.
+
+## Install
+
+Install opens `<dashboard>/plugins/add/<did>/<name>`, HappyView's install screen for a registry plugin, which shows the plugin's permissions and asks before installing. The reader gives their dashboard's address once; it's kept in `localStorage` (`src/lib/instance.ts`). An instance URL gets `/dashboard/plugins`. A URL already inside a dashboard is cut back to that dashboard's plugins page.
+
+## Develop
+
+```sh
+bun install
+bun run dev      # http://127.0.0.1:5861
+bun run test
+bun run check
+bun run build
+```
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds and deploys `dist/` to wisp.place with `wispctl`. It needs the `WISP_HANDLE` and `WISP_SITE` variables and the `WISP_APP_PASSWORD` secret. It runs only by hand for now.

@@ -1,0 +1,58 @@
+name: Deploy
+
+permissions:
+  contents: read
+
+# Manual only until the site is approved to go live; then add `push` on main.
+# There is no schedule: plugin data is read in the browser, so a new plugin
+# never needs a deploy.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Install wispctl
+        run: npm i -g wispctl@2.1.0
+
+      - name: Deploy to wisp.place
+        run: |
+          waits=(300 600)
+          for attempt in 1 2 3; do
+            if wispctl deploy "$WISP_HANDLE" --path dist --site "$WISP_SITE" --yes --quiet --concurrency 2; then
+              exit 0
+            fi
+            [ "$attempt" -eq 3 ] && break
+            delay=${waits[$((attempt - 1))]}
+            echo "::warning::wispctl deploy failed on attempt $attempt; retrying in $((delay / 60)) minutes"
+            sleep "$delay"
+          done
+          echo "::error::wispctl deploy failed after 3 attempts"
+          exit 1
+        env:
+          WISP_HANDLE: ${{ vars.WISP_HANDLE }}
+          WISP_SITE: ${{ vars.WISP_SITE }}
+          WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
