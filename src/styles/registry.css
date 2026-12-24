@@ -272,3 +272,14 @@
 .reg-version-date {
   margin-inline-start: auto;
 }
+
+.hv-root .reg-risk--low,
+.hv-root .reg-risk--medium {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hv-border);
+  color: var(--hv-muted);
+}
+.hv-root .reg-risk--medium {
+  box-shadow: inset 0 0 0 1px var(--hv-fg-secondary);
+  color: var(--hv-fg);
+}

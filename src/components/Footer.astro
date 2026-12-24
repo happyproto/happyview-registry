@@ -3,4 +3,6 @@ import SiteFooter from '@happyview/design-system/astro/SiteFooter.astro'
 import { footer } from '../site'
 ---
 
-<SiteFooter columns={footer.columns} />
+<SiteFooter columns={footer.columns}>
+  <p>{footer.copyright}</p>
+</SiteFooter>

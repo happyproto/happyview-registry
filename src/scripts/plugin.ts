@@ -1,5 +1,5 @@
 import { badge, fill, h, prose, type Child } from '../lib/dom'
-import { byRisk, capability, riskTone } from '../lib/capabilities'
+import { byRisk, capability, riskTone, type Risk } from '../lib/capabilities'
 import { renderMarkdown } from '../lib/markdown'
 import {
 	availabilityLabel,
@@ -22,6 +22,9 @@ import { errorState, loadingState, notFound } from './states'
 
 const fact = (label: string, value: Child, wide = false) =>
 	h('div', { class: wide ? 'hv-fact hv-fact--wide' : 'hv-fact' }, h('dt', null, label), h('dd', null, value))
+
+/** The dashboard's risk tone, with low and medium drawn quiet so the badges step up with risk. */
+const riskBadge = (risk: Risk) => h('span', { class: `hv-badge hv-badge--${riskTone(risk)} reg-risk reg-risk--${risk}` }, risk)
 
 const mono = (text: string) => h('span', { class: 'hv-mono hv-break' }, text)
 
@@ -162,7 +165,7 @@ function capabilities(caps: string[]) {
 									'tr',
 									null,
 									h('th', { scope: 'row', class: 'hv-mono' }, name),
-									h('td', null, known ? badge(known.risk, riskTone(known.risk)) : badge('unknown')),
+									h('td', null, known ? riskBadge(known.risk) : badge('unknown')),
 									h('td', null, known?.description ?? h('span', { class: 'hv-muted' }, 'Not in the plugin SDK reference.')),
 								)
 							}),
