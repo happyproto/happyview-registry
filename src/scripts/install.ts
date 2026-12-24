@@ -2,9 +2,11 @@ import { openDialog } from '@happyview/design-system/behaviors'
 import { h } from '../lib/dom'
 import { installUrl, loadDashboard, parseDashboard, saveDashboard, type Dashboard } from '../lib/instance'
 
-interface Target {
+export interface Target {
 	did: string
 	name: string
+	/** An older version, pinned; none follows the default channel. */
+	version?: string
 }
 
 let dashboard: Dashboard | undefined
@@ -16,18 +18,20 @@ function hostOf(d: Dashboard) {
 	return new URL(d.address).host
 }
 
-function control(target: Target) {
-	const body = h('span', { class: 'hv-button-body' }, h('span', null, 'Install'))
-	const attrs = { class: 'hv-button hv-button--primary hv-button--lg', 'data-install': '', 'data-did': target.did, 'data-name': target.name }
+const readTarget = (el: HTMLElement): Target => ({ did: el.dataset.did!, name: el.dataset.name!, version: el.dataset.version })
+
+function control(target: Target, className: string, label: string) {
+	const body = h('span', { class: 'hv-button-body' }, h('span', null, label))
+	const attrs = { class: className, 'data-install': '', 'data-did': target.did, 'data-name': target.name, 'data-version': target.version }
 	return dashboard
-		? h('a', { ...attrs, href: installUrl(dashboard, target.did, target.name), target: '_blank', rel: 'noopener' }, body)
+		? h('a', { ...attrs, href: installUrl(dashboard, target.did, target.name, target.version), target: '_blank', rel: 'noopener' }, body)
 		: h('button', { ...attrs, type: 'button' }, body)
 }
 
 /** Points every Install button and its note at the saved dashboard. */
 export function syncInstall(root: ParentNode = document) {
 	for (const old of root.querySelectorAll<HTMLElement>('[data-install]')) {
-		const next = control({ did: old.dataset.did!, name: old.dataset.name! })
+		const next = control(readTarget(old), old.className, old.textContent ?? 'Install')
 		const focused = document.activeElement === old
 		old.replaceWith(next)
 		if (focused) next.focus()
@@ -48,10 +52,13 @@ export function syncInstall(root: ParentNode = document) {
 
 /** An Install button for a plugin, with a line naming where it goes. */
 export function installButton(target: Target) {
-	const box = h('div', { class: 'reg-install' }, control(target), h('p', { class: 'hv-sub reg-install-note', 'data-install-note': '' }))
+	const box = h('div', { class: 'reg-install' }, control(target, 'hv-button hv-button--primary hv-button--lg', 'Install'), h('p', { class: 'hv-sub reg-install-note', 'data-install-note': '' }))
 	syncInstall(box)
 	return box
 }
+
+/** A smaller Install for one older version, which the dashboard pins. */
+export const installVersionButton = (target: Target & { version: string }) => control(target, 'hv-button hv-button--secondary hv-button--sm', 'Install this version')
 
 function ask(target: Target | undefined, opener: Element | null) {
 	const d = dialog()
@@ -92,7 +99,7 @@ export function dashboardDialog() {
 		const el = event.target instanceof Element ? event.target : null
 		const install = el?.closest<HTMLButtonElement>('button[data-install]')
 		if (install) {
-			ask({ did: install.dataset.did!, name: install.dataset.name! }, install)
+			ask(readTarget(install), install)
 			return
 		}
 		const change = el?.closest('[data-dashboard-change]')
@@ -115,7 +122,7 @@ export function dashboardDialog() {
 		saveDashboard(parsed)
 		syncInstall()
 		d.close('confirm')
-		if (pending) window.open(installUrl(parsed, pending.did, pending.name), '_blank', 'noopener')
+		if (pending) window.open(installUrl(parsed, pending.did, pending.name, pending.version), '_blank', 'noopener')
 		pending = undefined
 	})
 

@@ -16,7 +16,7 @@ import {
 } from '../lib/plugins'
 import { RegistryError, type Manifest, type ProjectView, type VersionView } from '../lib/registry'
 import { docs } from '../site'
-import { installButton } from './install'
+import { installButton, installVersionButton } from './install'
 import { registry } from './registry'
 import { errorState, loadingState, notFound } from './states'
 
@@ -225,7 +225,16 @@ function permissions(featured: VersionView, manifest: Manifest) {
 	]
 }
 
-function versions(project: ProjectView, list: VersionView[]) {
+/** An older version the dashboard could pin: not the default channel's, and nothing saying it can't install. */
+const pinnable = (project: ProjectView, v: VersionView, featured: VersionView | undefined) =>
+	installable(project) &&
+	v.version !== featured?.version &&
+	v.availability === 'available' &&
+	v.lifecycle.installable !== false &&
+	v.lifecycle.state !== 'retired' &&
+	v.lifecycle.state !== 'unavailable'
+
+function versions(project: ProjectView, list: VersionView[], featured: VersionView | undefined) {
 	if (list.length === 0) return [h('p', null, 'No versions are indexed yet.')]
 	const byVersion = new Map<string, string[]>()
 	for (const [channel, ref] of channels(project)) byVersion.set(ref.version, [...(byVersion.get(ref.version) ?? []), channel])
@@ -254,6 +263,7 @@ function versions(project: ProjectView, list: VersionView[]) {
 								v.suspect && badge('changed after publishing', 'warning'),
 							),
 							v.indexedAt && h('time', { class: 'hv-sub reg-version-date', datetime: v.indexedAt }, date(v.indexedAt)),
+							pinnable(project, v, featured) && installVersionButton({ did: project.did, name: project.name, version: v.version }),
 						),
 						v.lifecycle.reason && h('p', { class: 'hv-sub' }, v.lifecycle.reason),
 						v.changelog
@@ -301,7 +311,7 @@ export function plugin() {
 			fill(root.querySelector<HTMLElement>('[data-slot=notice]')!, notice(project))
 			fill(root.querySelector<HTMLElement>('[data-slot=facts]')!, facts(project, featured, undefined))
 			fill(panel('overview'), ...overview(project, featured))
-			fill(panel('versions'), ...versions(project, list))
+			fill(panel('versions'), ...versions(project, list, featured))
 			fill(panel('permissions'), featured ? loadingState('Reading the manifest') : h('p', null, 'No versions are indexed yet.'))
 			state.hidden = true
 			part.hidden = false

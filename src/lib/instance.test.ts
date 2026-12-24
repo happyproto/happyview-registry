@@ -27,6 +27,7 @@ test('installUrl', () => {
 	expect(installUrl(dashboard, did, 'happyview-groups')).toBe(
 		'https://appview.example.com/dashboard/plugins/add/did%3Aplc%3Amo7vq4jbioxwafy5zkcc3eux/happyview-groups',
 	)
+	expect(installUrl(dashboard, did, 'happyview-groups', '1.0.0-beta.1')).toEndWith('/happyview-groups?version=1.0.0-beta.1')
 })
 
 test('saves and loads the address', () => {

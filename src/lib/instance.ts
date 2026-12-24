@@ -2,6 +2,7 @@
 // and it's kept in localStorage. Install opens the dashboard's install screen
 // for the plugin, at <plugins page>/add/<did>/<name> (HappyView's core route
 // plugin-install), which previews it and asks before installing anything.
+// `?version=` chooses an older version there, which pins it.
 
 export const STORAGE_KEY = 'happyview-registry:dashboard'
 
@@ -41,8 +42,10 @@ export function parseDashboard(input: string): Dashboard | undefined {
 	return { address: `${url.origin}${path}`, plugins: `${url.origin}${plugins}` }
 }
 
-export const installUrl = (dashboard: Dashboard, did: string, name: string) =>
-	`${dashboard.plugins}/add/${encodeURIComponent(did)}/${encodeURIComponent(name)}`
+export function installUrl(dashboard: Dashboard, did: string, name: string, version?: string) {
+	const url = `${dashboard.plugins}/add/${encodeURIComponent(did)}/${encodeURIComponent(name)}`
+	return version ? `${url}?version=${encodeURIComponent(version)}` : url
+}
 
 export function loadDashboard(storage: Pick<Storage, 'getItem'> = localStorage): Dashboard | undefined {
 	try {

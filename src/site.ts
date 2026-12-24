@@ -26,7 +26,6 @@ export const nav = [
 ] as const satisfies readonly SiteLink[]
 
 export const footer = {
-	copyright: '© HappyProto',
 	columns: [
 		{
 			label: 'HappyView',
