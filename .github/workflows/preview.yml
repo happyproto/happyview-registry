@@ -1,0 +1,82 @@
+name: Preview
+
+# Each pull request from a branch of this repository gets a wisp.place
+# preview site, pr-<sha7>, built from its head. Its URL goes in one comment
+# on the pull request, which each later push updates. Preview sites are
+# served with X-Robots-Tag: noindex. Off until WISP_PREVIEW_CLAIM names a
+# claimed wisp subdomain. Ported from happyproto/happyproto.at.
+#
+# Draft pull requests get no preview: each preview is a new site, so wispctl
+# uploads every file again, and previews on every draft push ran into the
+# PDS's blob upload rate limit in happyview-docs. Marking a pull request
+# ready deploys its preview, and each later push to it deploys a new one.
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: vars.WISP_PREVIEW_CLAIM != '' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Install wispctl
+        run: npm i -g wispctl@2.1.0
+
+      - name: Name the site
+        id: names
+        run: echo "sha7=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: bun run build
+
+      - name: Deploy the preview
+        run: wispctl deploy "$WISP_HANDLE" --path dist --sha "$SITE_SHA" --preview-claim "$WISP_PREVIEW_CLAIM" --yes --quiet
+        env:
+          WISP_HANDLE: ${{ vars.WISP_HANDLE }}
+          WISP_PREVIEW_CLAIM: ${{ vars.WISP_PREVIEW_CLAIM }}
+          WISPCTL_APP_PASSWORD: ${{ secrets.WISP_APP_PASSWORD }}
+          SITE_SHA: ${{ steps.names.outputs.sha7 }}
+
+      # One comment per pull request, found by its marker and edited in place.
+      # preview-cleanup.yml reads "Preview of <sha7>" from it.
+      - name: Post the preview URL
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WISP_PREVIEW_CLAIM: ${{ vars.WISP_PREVIEW_CLAIM }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA7: ${{ steps.names.outputs.sha7 }}
+        run: |
+          set -euo pipefail
+          marker='<!-- registry-preview -->'
+          body="${marker}
+          Preview of ${SHA7}: https://pr-${SHA7}-${WISP_PREVIEW_CLAIM}.preview.wisp.place/"
+          id=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${marker}\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" --silent
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+          fi

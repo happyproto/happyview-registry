@@ -27,4 +27,6 @@ bun run build
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and deploys `dist/` to wisp.place with `wispctl`. It needs the `WISP_HANDLE` and `WISP_SITE` variables and the `WISP_APP_PASSWORD` secret. It runs only by hand for now.
+`.github/workflows/deploy.yml` builds and deploys `dist/` to wisp.place with `wispctl`. It runs on every push to `main`, and by hand. It needs the `WISP_HANDLE` and `WISP_SITE` variables and the `WISP_APP_PASSWORD` secret.
+
+Each pull request that is ready for review gets a preview site, `pr-<sha7>`, from `.github/workflows/preview.yml`, and `preview-cleanup.yml` deletes its previews once it's merged or closed. Previews need the `WISP_PREVIEW_CLAIM` variable too, and are off until it's set.

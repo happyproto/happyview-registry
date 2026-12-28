@@ -3,10 +3,11 @@ name: Deploy
 permissions:
   contents: read
 
-# Manual only until the site is approved to go live; then add `push` on main.
 # There is no schedule: plugin data is read in the browser, so a new plugin
 # never needs a deploy.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
