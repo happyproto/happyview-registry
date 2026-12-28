@@ -1,6 +1,6 @@
-/* The site's chrome on HappyUI, as on happyview.dev: the header, the theme
-   switch, and the footer. Rules that override HappyUI start at .hv-root to
-   win in either sheet order across a swap. */
+/* The site's chrome on HappyUI: the header, the theme switch, and the
+   footer. Rules that override HappyUI start at .hv-root to win in either
+   sheet order across a swap. */
 
 body {
   margin: 0;

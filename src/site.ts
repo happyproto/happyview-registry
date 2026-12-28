@@ -1,10 +1,7 @@
-// Links every page's header and footer share. The registry lives beside
-// happyview.dev, so its links to the docs and blog go there.
+// Links every page's header and footer share. HappyView's docs and blog are
+// on happyview.dev, so those links go there.
 import type { SiteLink } from '@happyview/design-system/astro/SiteHeader.astro'
 import type { FooterColumn } from '@happyview/design-system/astro/SiteFooter.astro'
-
-// happyview.dev's key, so the theme chosen there holds here.
-export const THEME_KEY = 'starlight-theme'
 
 export const HAPPYVIEW = 'https://happyview.dev'
 

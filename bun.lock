@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "registry.happyview.dev",
+      "name": "registry.happyproto.at",
       "dependencies": {
         "@happyview/design-system": "1.15.1",
         "astro": "7.4.4",

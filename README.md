@@ -1,4 +1,4 @@
-# registry.happyview.dev
+# registry.happyproto.at
 
 The HappyView plugin registry, for browsing: every plugin, what it can do, and an Install button that opens it on your own instance's dashboard.
 
