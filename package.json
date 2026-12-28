@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview --port 5861",
     "check": "astro check",
-    "test": "bun test src"
+    "test": "bun test src",
+    "test:browser": "bun test ./test"
   },
   "dependencies": {
     "@happyview/design-system": "1.15.1",
