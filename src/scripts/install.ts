@@ -1,5 +1,6 @@
 import { openDialog } from '@happyview/design-system/behaviors'
-import { h } from '../lib/dom'
+import { fill, h } from '../lib/dom'
+import { projectSlug, readInstances } from '../lib/happyproto'
 import { installUrl, loadDashboard, parseDashboard, saveDashboard, type Dashboard } from '../lib/instance'
 
 export interface Target {
@@ -14,9 +15,7 @@ let pending: Target | undefined
 
 const dialog = () => document.getElementById('dashboard-dialog') as HTMLDialogElement | null
 
-function hostOf(d: Dashboard) {
-	return new URL(d.address).host
-}
+const placeOf = (d: Dashboard) => projectSlug(d.plugins) ?? new URL(d.address).host
 
 const readTarget = (el: HTMLElement): Target => ({ did: el.dataset.did!, name: el.dataset.name!, version: el.dataset.version })
 
@@ -41,7 +40,7 @@ export function syncInstall(root: ParentNode = document) {
 			...(dashboard
 				? [
 						'On ',
-						h('span', { class: 'hv-mono' }, hostOf(dashboard)),
+						h('span', { class: 'hv-mono' }, placeOf(dashboard)),
 						' · ',
 						h('button', { type: 'button', class: 'reg-link-button', 'data-dashboard-change': '' }, 'Change'),
 					]
@@ -60,17 +59,37 @@ export function installButton(target: Target) {
 /** A smaller Install for one older version, which the dashboard pins. */
 export const installVersionButton = (target: Target & { version: string }) => control(target, 'hv-button hv-button--secondary hv-button--sm', 'Install this version')
 
+function offerProjects(d: HTMLDialogElement) {
+	const instances = readInstances(document.cookie)
+	d.querySelector<HTMLElement>('[data-happyproto]')!.hidden = instances.length === 0
+	fill(
+		d.querySelector('[data-happyproto-list]')!,
+		instances.map(({ name, pluginsUrl }) =>
+			h(
+				'li',
+				{ class: 'hv-row' },
+				h(
+					'button',
+					{ type: 'button', class: 'hv-row-button hv-row-main reg-project', 'data-happyproto-project': pluginsUrl, 'aria-current': dashboard?.plugins === pluginsUrl ? 'true' : undefined },
+					h('span', { class: 'hv-row-title' }, name),
+				),
+			),
+		),
+	)
+}
+
 function ask(target: Target | undefined, opener: Element | null) {
 	const d = dialog()
 	if (!d) return
 	pending = target
+	offerProjects(d)
 	const input = d.querySelector<HTMLInputElement>('#dashboard-address')!
 	input.value = dashboard?.address ?? ''
 	setError(undefined)
 	d.querySelector<HTMLElement>('[data-dashboard-forget]')!.hidden = !dashboard
 	d.querySelector<HTMLElement>('[data-dashboard-save] .hv-button-body > span')!.textContent = target ? 'Save and install' : 'Save'
 	openDialog(d, opener)
-	input.focus()
+	;(d.querySelector<HTMLElement>('[data-happyproto-project]') ?? input).focus()
 }
 
 function setError(message: string | undefined) {
@@ -87,6 +106,15 @@ function setError(message: string | undefined) {
 		input.removeAttribute('aria-invalid')
 		input.setAttribute('aria-describedby', (input.getAttribute('aria-describedby') ?? '').replace(/\s*dashboard-error/, ''))
 	}
+}
+
+function choose(next: Dashboard) {
+	dashboard = next
+	saveDashboard(next)
+	syncInstall()
+	dialog()?.close('confirm')
+	if (pending) window.open(installUrl(next, pending.did, pending.name, pending.version), '_blank', 'noopener')
+	pending = undefined
 }
 
 /** Binds the dashboard dialog and every Install button, once for the visit. */
@@ -112,18 +140,15 @@ export function dashboardDialog() {
 	document.addEventListener('submit', (event) => {
 		if (!(event.target instanceof HTMLFormElement) || event.target.id !== 'dashboard-form') return
 		event.preventDefault()
-		const d = dialog()!
-		const parsed = parseDashboard(d.querySelector<HTMLInputElement>('#dashboard-address')!.value)
-		if (!parsed) {
-			setError('Enter an http or https address, such as https://appview.example.com.')
-			return
-		}
-		dashboard = parsed
-		saveDashboard(parsed)
-		syncInstall()
-		d.close('confirm')
-		if (pending) window.open(installUrl(parsed, pending.did, pending.name, pending.version), '_blank', 'noopener')
-		pending = undefined
+		const parsed = parseDashboard(dialog()!.querySelector<HTMLInputElement>('#dashboard-address')!.value)
+		if (parsed) choose(parsed)
+		else setError('Enter an http or https URL, such as https://appview.example.com.')
+	})
+
+	document.addEventListener('click', (event) => {
+		const project = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-happyproto-project]') : null
+		const parsed = project && parseDashboard(project.dataset.happyprotoProject!)
+		if (parsed) choose(parsed)
 	})
 
 	document.addEventListener('click', (event) => {

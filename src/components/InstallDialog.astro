@@ -5,9 +5,13 @@ import Field from '@happyview/design-system/astro/Field.astro'
 import Input from '@happyview/design-system/astro/Input.astro'
 ---
 
-<Dialog id="dashboard-dialog" title="Your dashboard" description="none">
+<Dialog id="dashboard-dialog" title="Your instance" description="none">
   <form id="dashboard-form" class="hv-stack" novalidate data-astro-reload>
-    <Field label="Dashboard address" helper="Your HappyView instance's URL, or the address of its Plugins page.">
+    <section class="reg-projects" aria-labelledby="happyproto-projects" data-happyproto hidden>
+      <h3 class="hv-field-label" id="happyproto-projects">Your HappyProto projects</h3>
+      <ul class="hv-plain-list reg-project-list" data-happyproto-list></ul>
+    </section>
+    <Field label="Instance URL" helper="The address of its Plugins page works too.">
       <Input id="dashboard-address" name="address" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://appview.example.com" required />
     </Field>
     <p class="hv-field-error" role="alert" id="dashboard-error" hidden></p>

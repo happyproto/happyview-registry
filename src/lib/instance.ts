@@ -1,8 +1,8 @@
-// Where Install goes: the reader's own dashboard. They give its address once
-// and it's kept in localStorage. Install opens the dashboard's install screen
-// for the plugin, at <plugins page>/add/<did>/<name> (HappyView's core route
-// plugin-install), which previews it and asks before installing anything.
-// `?version=` chooses an older version there, which pins it.
+// Where Install goes: the reader's own dashboard. They give its instance URL
+// once and it's kept in localStorage. Install opens the dashboard's install
+// screen for the plugin, at <plugins page>/add/<did>/<name> (HappyView's core
+// route plugin-install), which previews it and asks before installing
+// anything. `?version=` chooses an older version there, which pins it.
 
 export const STORAGE_KEY = 'happyview-registry:dashboard'
 
@@ -14,10 +14,11 @@ export interface Dashboard {
 }
 
 /**
- * Read a dashboard address. An instance's own URL gets HappyView's
- * /dashboard/plugins; a URL already inside a dashboard (/dashboard/…, or a
- * project's page, /projects/<slug>/…) is cut back to that dashboard's plugins
- * page. Anything that isn't http(s) is refused.
+ * Read an instance URL. An instance's own URL gets HappyView's
+ * /dashboard/plugins; one whose path ends in /plugins is used as it is; one
+ * elsewhere inside a dashboard (/dashboard/…, or a project's page,
+ * /projects/<slug>/…) is cut back to that dashboard's plugins page. Anything
+ * that isn't http(s) is refused.
  */
 export function parseDashboard(input: string): Dashboard | undefined {
 	const text = input.trim()

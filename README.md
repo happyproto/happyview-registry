@@ -11,7 +11,9 @@ The site is a static shell. Plugin data comes from the registry (`https://api.ha
 
 ## Install
 
-Install opens `<dashboard>/plugins/add/<did>/<name>`, HappyView's install screen for a registry plugin, which shows the plugin's permissions and asks before installing. The reader gives their dashboard's address once; it's kept in `localStorage` (`src/lib/instance.ts`). An instance URL gets `/dashboard/plugins`. A URL already inside a dashboard is cut back to that dashboard's plugins page.
+Install opens `<plugins page>/add/<did>/<name>`, HappyView's install screen for a registry plugin, which shows the plugin's permissions and asks before installing. The reader gives their instance URL once; it's kept in `localStorage` (`src/lib/instance.ts`). An instance URL gets `/dashboard/plugins`. A URL whose path ends in `/plugins` is used as it is, and a URL elsewhere inside a dashboard is cut back to that dashboard's plugins page.
+
+Someone signed in to the HappyProto dashboard also gets their projects as one-click choices. The dashboard lists them in the `hp_instances` cookie on happyproto.at, as `v1:` and base64url JSON of `{ name, pluginsUrl }` entries. Any happyproto.at page can write that cookie, so `src/lib/happyproto.ts` checks every entry and accepts only plugins pages on `https://dashboard.happyproto.at`. Without the cookie, the dialog asks for an instance URL alone.
 
 ## Develop
 
