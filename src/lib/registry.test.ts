@@ -16,6 +16,17 @@ test('searchProjects follows cursors and drops malformed projects', async () => 
 	expect(projects[1]!.handle).toBeUndefined()
 	expect(projects[1]!.publication.name).toBe('two')
 	expect(seen[0]).toContain('includeRetired=true')
+	expect(seen[0]).toContain('type=plugin')
+})
+
+test('searchProjects asks for templates by type', async () => {
+	let search = ''
+	const registry = createRegistry('https://registry.test/xrpc/', async (url) => {
+		search = url.search
+		return respond({ projects: [] })
+	})
+	await registry.searchProjects('template')
+	expect(new URL(`https://x/${search}`).searchParams.get('type')).toBe('template')
 })
 
 test('a 400 is not retried and carries its status', async () => {

@@ -15,22 +15,23 @@ import {
 	typeLabel,
 } from '../lib/plugins'
 import { RegistryError, type Manifest, type ProjectView, type VersionView } from '../lib/registry'
+import { templatePath } from '../lib/templates'
 import { docs } from '../site'
 import { installButton, installVersionButton } from './install'
 import { registry } from './registry'
 import { errorState, loadingState, notFound } from './states'
 
-const fact = (label: string, value: Child, wide = false) =>
+export const fact = (label: string, value: Child, wide = false) =>
 	h('div', { class: wide ? 'hv-fact hv-fact--wide' : 'hv-fact' }, h('dt', null, label), h('dd', null, value))
 
 const riskBadge = (risk: Risk) => h('span', { class: `hv-badge hv-badge--${riskTone(risk)}` }, risk)
 
-const mono = (text: string) => h('span', { class: 'hv-mono hv-break' }, text)
+export const mono = (text: string) => h('span', { class: 'hv-mono hv-break' }, text)
 
-const section = (title: string, ...body: Child[]) => h('section', { class: 'reg-section' }, h('h2', null, title), ...body)
+export const section = (title: string, ...body: Child[]) => h('section', { class: 'reg-section' }, h('h2', null, title), ...body)
 
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' })
-const date = (iso: string) => {
+export const date = (iso: string) => {
 	const d = new Date(iso)
 	return Number.isNaN(d.valueOf()) ? '' : dateFormat.format(d)
 }
@@ -76,7 +77,7 @@ function header(project: ProjectView) {
 	)
 }
 
-function notice(project: ProjectView) {
+export function notice(project: ProjectView) {
 	const { state, reason, supersededBy } = project.lifecycle
 	if (channels(project).length === 0)
 		return h('aside', { class: 'hv-callout reg-callout', 'data-tone': 'note' }, h('p', { class: 'hv-callout-title' }, 'No release yet'), h('div', { class: 'hv-callout-body' }, h('p', null, 'The publisher hasn’t pointed a channel at a version, so there’s nothing to install.')))
@@ -236,7 +237,7 @@ const pinnable = (project: ProjectView, v: VersionView, featured: VersionView | 
 	v.lifecycle.state !== 'retired' &&
 	v.lifecycle.state !== 'unavailable'
 
-function versions(project: ProjectView, list: VersionView[], featured: VersionView | undefined) {
+export function versions(project: ProjectView, list: VersionView[], featured: VersionView | undefined, pin = true) {
 	if (list.length === 0) return [h('p', null, 'No versions are indexed yet.')]
 	const byVersion = new Map<string, string[]>()
 	for (const [channel, ref] of channels(project)) byVersion.set(ref.version, [...(byVersion.get(ref.version) ?? []), channel])
@@ -265,7 +266,7 @@ function versions(project: ProjectView, list: VersionView[], featured: VersionVi
 								v.suspect && badge('changed after publishing', 'warning'),
 							),
 							v.indexedAt && h('time', { class: 'hv-sub reg-version-date', datetime: v.indexedAt }, date(v.indexedAt)),
-							pinnable(project, v, featured) && installVersionButton({ did: project.did, name: project.name, version: v.version }),
+							pin && pinnable(project, v, featured) && installVersionButton({ did: project.did, name: project.name, version: v.version }),
 						),
 						v.lifecycle.reason && h('p', { class: 'hv-sub' }, v.lifecycle.reason),
 						v.changelog
@@ -304,6 +305,10 @@ export function plugin() {
 			const early = target.actor.startsWith('did:') ? registry.listVersions(target.actor, target.name, signal) : undefined
 			early?.catch(() => {})
 			const project = await registry.getProject(target.actor, target.name, signal)
+			if (project.type === 'template') {
+				location.replace(templatePath(project) + location.hash)
+				return
+			}
 			if (target.actor !== project.did) history.replaceState(history.state, '', pluginPath(project) + location.hash)
 			setMeta(project)
 			const list = await (early ?? registry.listVersions(project.did, project.name, signal))

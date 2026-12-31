@@ -1,0 +1,37 @@
+---
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import SearchField from '@happyview/design-system/astro/SearchField.astro'
+import Segmented from '@happyview/design-system/astro/Segmented.astro'
+import State from '@happyview/design-system/astro/State.astro'
+import Switch from '@happyview/design-system/astro/Switch.astro'
+import Base from '../../layouts/Base.astro'
+import { kindLabel } from '../../lib/templates'
+import '../../styles/registry.css'
+
+const kinds = [{ value: '', label: 'All' }, ...['publishing', 'events', 'social', 'feeds', 'releases'].map((value) => ({ value, label: kindLabel(value) }))]
+---
+
+<Base title="HappyView templates" description="Find HappyView templates: ready-made lexicons, scripts, and settings for an AppView, with what each one adds. Install them on your own instance." current="templates">
+  <div class="reg-page" data-screen="browse" data-type="template">
+    <PageIntro
+      title="Templates"
+      lede="Starting points for an AppView: the lexicons, scripts, and settings for one kind of app, published on atproto. Each page shows what a template adds to your project before you install it."
+    />
+    <div class="reg-toolbar">
+      <SearchField label="Search templates" hideLabel wide placeholder="Search by name, keyword, or publisher" data-filter="q" />
+      <Segmented label="Kind" options={kinds} value="" data-filter="type" />
+      <Switch label="Show retired" data-filter="retired" class="reg-retired" />
+    </div>
+    <p class="reg-count hv-sub" role="status" data-slot="count"></p>
+    <div data-slot="list">
+      <State kind="skeleton" label="Reading the registry" rows={6} />
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { onPage } from '@happyview/design-system/behaviors'
+  import { browseTemplates } from '../../scripts/browse'
+
+  onPage(browseTemplates)
+</script>

@@ -1,4 +1,4 @@
-/* The registry's pages: the browse grid and a plugin's page. */
+/* The registry's pages: the browse grids and a plugin's or template's page. */
 
 .reg-page {
   display: grid;
@@ -31,6 +31,10 @@
 }
 .reg-toolbar .hv-search {
   flex: 1 1 18rem;
+}
+.reg-toolbar .hv-segmented {
+  max-inline-size: 100%;
+  overflow-x: auto;
 }
 .reg-toolbar .reg-retired {
   gap: var(--hv-space-3);
@@ -183,8 +187,35 @@
 .reg-section > p {
   margin: 0;
 }
+.reg-section > h3 {
+  margin: var(--hv-space-2) 0 0;
+  font-size: var(--hv-text-sm);
+  color: var(--hv-fg-secondary);
+}
 .reg-from {
   margin: 0 0 var(--hv-space-4);
+}
+
+.reg-shots {
+  display: flex;
+  gap: var(--hv-space-3);
+  margin: 0 0 var(--hv-space-6);
+  padding: 0 0 var(--hv-space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+.reg-shots li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.reg-shots img {
+  display: block;
+  inline-size: min(36rem, 80vw);
+  block-size: auto;
+  border: 1px solid var(--hv-border);
+  border-radius: var(--hv-radius-button);
+  background: var(--hv-well);
 }
 
 .reg-list {

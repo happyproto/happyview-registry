@@ -1,19 +1,22 @@
 // Every plugin page is the same static shell, /plugins/view/, which reads the
-// plugin from the address and fetches it. On wisp.place a 200 rewrite in
-// dist/_redirects (https://docs.wisp.place/redirects/) serves it for every
-// /plugins/<actor>/<name>/ path; the dev server does the same.
+// plugin from the address and fetches it, and every template page is
+// /templates/view/. On wisp.place a 200 rewrite in dist/_redirects
+// (https://docs.wisp.place/redirects/) serves them for every
+// /plugins/<actor>/<name>/ and /templates/<actor>/<name>/ path; the dev server
+// does the same.
 import { writeFile } from 'node:fs/promises'
 import type { AstroIntegration } from 'astro'
 
-export const SHELL = '/plugins/view/'
+export const SHELLS = ['plugins', 'templates'] as const
 
-export const redirectLines = () => ['/plugins/* /plugins/view/index.html 200', '/* /404.html 404']
+export const redirectLines = () => [...SHELLS.map((s) => `/${s}/* /${s}/view/index.html 200`), '/* /404.html 404']
 
-/** The shell's path for a plugin page, or undefined for any other path. */
+/** The shell's path for a plugin or template page, or undefined for any other path. */
 export function shellFor(path: string): string | undefined {
 	const [pathname = ''] = path.split('?', 1)
-	if (pathname.startsWith(SHELL)) return undefined
-	return /^\/plugins\/[^/]+\/[^/]+\/?$/.test(pathname) ? SHELL : undefined
+	const match = /^\/(plugins|templates)\/([^/]+)\/[^/]+\/?$/.exec(pathname)
+	if (!match || match[2] === 'view') return undefined
+	return `/${match[1]}/view/`
 }
 
 export function pluginShell(): AstroIntegration {

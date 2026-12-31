@@ -13,10 +13,12 @@ export const docs = {
 	plugins: `${HAPPYVIEW}/docs/guides/plugins/`,
 	developing: `${HAPPYVIEW}/docs/guides/developing-plugins/`,
 	sdk: `${HAPPYVIEW}/docs/reference/plugin-sdk/`,
+	templates: `${HAPPYVIEW}/docs/reference/admin/templates/`,
 }
 
 export const nav = [
 	{ key: 'plugins', label: 'Plugins', href: '/' },
+	{ key: 'templates', label: 'Templates', href: '/templates/' },
 	{ key: 'docs', label: 'Docs', href: `${HAPPYVIEW}/docs/` },
 	{ key: 'blog', label: 'Blog', href: `${HAPPYVIEW}/blog/` },
 	{ key: 'github', label: 'GitHub', href: repo.happyview },
@@ -41,6 +43,10 @@ export const footer = {
 				{ label: 'Writing a plugin', href: docs.developing },
 				{ label: 'Plugin SDK', href: docs.sdk },
 			],
+		},
+		{
+			label: 'Templates',
+			links: [{ label: 'Installing templates', href: docs.templates }],
 		},
 		{
 			label: 'Community',

@@ -1,6 +1,6 @@
 # registry.happyproto.at
 
-The HappyView plugin registry, for browsing: every plugin, what it can do, and an Install button that opens it on your own instance's dashboard.
+The HappyView registry, for browsing: every plugin, what it can do, and an Install button that opens it on your own instance's dashboard; and every template, with what it adds to a project.
 
 The site is a static shell. Plugin data comes from the registry (`https://api.happyproto.at/xrpc/`) in the browser on each visit, so a newly published plugin or version shows up without a deploy.
 
@@ -8,6 +8,8 @@ The site is a static shell. Plugin data comes from the registry (`https://api.ha
 
 - `/`: every plugin, with search, a type filter, and retired plugins on request. The filters are kept in the query string.
 - `/plugins/<did or handle>/<name>/`: one plugin. Every such path is the same file, `/plugins/view/index.html`, served by a 200 rewrite in `dist/_redirects` (see `src/integrations/shell.ts`). The dev server does the same rewrite.
+- `/templates/`: every template, with search, a kind filter, and retired templates on request.
+- `/templates/<did or handle>/<name>/`: one template: its facts, screenshots, the XRPCs, lexicons, and plugins it brings, its variables, and its versions. These paths share `/templates/view/index.html` the same way.
 
 ## Install
 
