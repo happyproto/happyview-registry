@@ -15,15 +15,6 @@ body {
   line-height: 1.4;
 }
 
-.hv-root .hv-site-home .hv-logotype {
-  block-size: 40px;
-}
-@media (max-width: 49.99rem) {
-  .hv-root .hv-site-home .hv-logotype {
-    block-size: 34px;
-  }
-}
-
 @media (pointer: coarse) {
   .hv-root .hv-theme-switch label {
     inline-size: 36px;
