@@ -4,9 +4,14 @@ import SiteHeader from '@happyview/design-system/astro/SiteHeader.astro'
 import ThemeSwitch from '@happyview/design-system/astro/ThemeSwitch.astro'
 import logotype from '../assets/logotype.svg?raw'
 import { nav } from '../site'
+
+interface Props {
+  current?: 'plugins' | 'templates'
+}
+const { current = 'plugins' } = Astro.props
 ---
 
-<SiteHeader links={[...nav]} current="plugins" tag="plugins" wrapAt="50rem">
+<SiteHeader links={[...nav]} current={current} tag={current} wrapAt="50rem">
   <Logotype slot="brand" svg={logotype} alt="HappyView" />
   <Fragment slot="actions">
     <ThemeSwitch />

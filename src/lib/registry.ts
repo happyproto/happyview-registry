@@ -1,10 +1,12 @@
-// Reads from the HappyView plugin registry, in the browser, at page load. The
-// shapes are at.happyproto.registry.defs#projectView and #versionView
-// (lexicons repo, lexicons/at/happyproto/registry/), and the manifest is the
-// plugin's own manifest.json, served by getArtifact.
+// Reads from the HappyView registry, in the browser, at page load. The shapes
+// are at.happyproto.registry.defs#projectView and #versionView (lexicons repo,
+// lexicons/at/happyproto/registry/), a template's artifact is
+// at.happyproto.template.v1, and a plugin's manifest is its own manifest.json,
+// served by getArtifact.
 
 export const REGISTRY_URL = 'https://api.happyproto.at/xrpc/'
 
+export type ProjectType = 'plugin' | 'template'
 export type PluginType = 'auth' | 'library' | 'interpreter'
 export type LifecycleState = 'active' | 'deprecated' | 'unavailable' | 'retired'
 export type Availability = 'available' | 'pending' | 'deletedAtSource'
@@ -48,7 +50,9 @@ export interface ProjectView {
 	handle?: string
 	name: string
 	publication: Publication
+	type: ProjectType
 	pluginType: PluginType | (string & {})
+	kind?: string
 	keywords: string[]
 	authors: Author[]
 	channels: Record<string, ChannelRef>
@@ -70,6 +74,40 @@ export interface Artifact {
 	sections: Sections
 }
 
+export interface Variable {
+	name: string
+	description: string
+	required: boolean
+	default?: string
+}
+
+export interface Screenshot {
+	width: number
+	height: number
+	alt?: string
+}
+
+/** A plugin a template needs: its project, and the versions it accepts. */
+export interface Requirement {
+	did: string
+	name: string
+	version: string
+}
+
+export interface TemplateArtifact {
+	templateId: string
+	happyview: string
+	license: string
+	requires: Requirement[]
+	lexicons: string[]
+	networkLexicons: string[]
+	scripts: string[]
+	variables: Variable[]
+	clientScopes: string[]
+	screenshots: Screenshot[]
+	sections: Sections
+}
+
 export interface VersionView {
 	uri: string
 	did: string
@@ -79,6 +117,7 @@ export interface VersionView {
 	suspect: boolean
 	lifecycle: Lifecycle
 	artifact?: Artifact
+	template?: TemplateArtifact
 	changelog?: Changelog
 	indexedAt: string
 }
@@ -176,8 +215,8 @@ export function createRegistry(base = REGISTRY_URL, doFetch: Fetch = (input, ini
 	}
 
 	return {
-		async searchProjects(signal?: AbortSignal): Promise<ProjectView[]> {
-			const list = await paged('at.happyproto.registry.searchProjects', { includeRetired: true }, 'projects', signal)
+		async searchProjects(type: ProjectType = 'plugin', signal?: AbortSignal): Promise<ProjectView[]> {
+			const list = await paged('at.happyproto.registry.searchProjects', { type, includeRetired: true }, 'projects', signal)
 			return list.flatMap((p) => {
 				const project = toProject(p)
 				return project ? [project] : []
@@ -207,6 +246,17 @@ export function createRegistry(base = REGISTRY_URL, doFetch: Fetch = (input, ini
 
 export type Registry = ReturnType<typeof createRegistry>
 
+/** Where getArtifact serves one of a version's blobs, such as a screenshot. */
+export function artifactUrl(v: { did: string; name: string; version: string }, kind: 'package' | 'screenshot', index?: number, base = REGISTRY_URL): string {
+	const url = new URL('at.happyproto.registry.getArtifact', base)
+	url.searchParams.set('did', v.did)
+	url.searchParams.set('name', v.name)
+	url.searchParams.set('version', v.version)
+	url.searchParams.set('kind', kind)
+	if (index !== undefined) url.searchParams.set('index', String(index))
+	return url.href
+}
+
 export function toProject(p: unknown): ProjectView | undefined {
 	if (!isObject(p) || !isString(p.did) || !isString(p.name) || !isObject(p.publication)) return undefined
 	const publication = p.publication
@@ -226,7 +276,9 @@ export function toProject(p: unknown): ProjectView | undefined {
 			description: isString(publication.description) ? publication.description : undefined,
 			url: isString(publication.url) ? publication.url : '',
 		},
+		type: p.type === 'template' ? 'template' : 'plugin',
 		pluginType: isString(p.pluginType) ? p.pluginType : 'library',
+		kind: isString(p.kind) ? p.kind : undefined,
 		keywords: strings(p.keywords),
 		authors: Array.isArray(p.authors) ? (p.authors.filter((a) => isObject(a) && isString(a.name)) as unknown as Author[]) : [],
 		channels,
@@ -237,7 +289,9 @@ export function toProject(p: unknown): ProjectView | undefined {
 
 export function toVersion(v: unknown): VersionView | undefined {
 	if (!isObject(v) || !isString(v.did) || !isString(v.name) || !isString(v.version)) return undefined
-	const a = isObject(v.artifact) ? v.artifact : undefined
+	const raw = isObject(v.artifact) ? v.artifact : undefined
+	const template = raw?.$type === 'at.happyproto.template.v1' ? toTemplate(raw) : undefined
+	const a = template ? undefined : raw
 	const sections = a && isObject(a.sections) ? a.sections : {}
 	const changelog = isObject(v.changelog) && typeof v.changelog.markdown === 'string' ? (v.changelog as unknown as Changelog) : undefined
 	return {
@@ -259,8 +313,52 @@ export function toVersion(v: unknown): VersionView | undefined {
 				security: isString(sections.security) ? sections.security : undefined,
 			},
 		},
+		template,
 		changelog,
 		indexedAt: isString(v.indexedAt) ? v.indexedAt : '',
+	}
+}
+
+const toSections = (v: unknown): Sections => {
+	const s = isObject(v) ? v : {}
+	return {
+		description: isString(s.description) ? s.description : undefined,
+		installation: isString(s.installation) ? s.installation : undefined,
+		security: isString(s.security) ? s.security : undefined,
+	}
+}
+
+const PROJECT_URI = /^at:\/\/([^/]+)\/software\.release\.project\/([^/]+)$/
+
+export function toTemplate(a: Record<string, unknown>): TemplateArtifact {
+	const requires: Requirement[] = []
+	if (isObject(a.requires))
+		for (const [uri, version] of Object.entries(a.requires)) {
+			const match = PROJECT_URI.exec(uri)
+			if (match && isString(version)) requires.push({ did: match[1]!, name: match[2]!, version })
+		}
+	const records = (v: unknown) => (Array.isArray(v) ? v.filter(isObject) : [])
+	return {
+		templateId: isString(a.templateId) ? a.templateId : '',
+		happyview: isString(a.happyview) ? a.happyview : '',
+		license: isString(a.license) ? a.license : '',
+		requires: requires.sort((x, y) => x.name.localeCompare(y.name)),
+		lexicons: strings(a.lexicons),
+		networkLexicons: strings(a.networkLexicons),
+		scripts: strings(a.scripts),
+		variables: records(a.variables)
+			.filter((x) => isString(x.name))
+			.map((x) => ({
+				name: x.name as string,
+				description: typeof x.description === 'string' ? x.description : '',
+				required: x.required === true,
+				default: typeof x.default === 'string' ? x.default : undefined,
+			})),
+		clientScopes: strings(a.clientScopes),
+		screenshots: records(a.screenshots)
+			.filter((x) => typeof x.width === 'number' && typeof x.height === 'number')
+			.map((x) => ({ width: x.width as number, height: x.height as number, alt: isString(x.alt) ? x.alt : undefined })),
+		sections: toSections(a.sections),
 	}
 }
 

@@ -1,7 +1,8 @@
 import { listen, all } from '@happyview/design-system/behaviors'
 import { badge, fill, h } from '../lib/dom'
 import { defaultChannel, matches, pluginPath, stateLabel, stateTone, typeLabel } from '../lib/plugins'
-import type { ProjectView } from '../lib/registry'
+import type { ProjectType, ProjectView } from '../lib/registry'
+import { kindLabel, templatePath } from '../lib/templates'
 import { allProjects } from './registry'
 import { errorState, loadingState } from './states'
 
@@ -25,10 +26,40 @@ function writeFilters(f: Filters) {
 	history.replaceState(history.state, '', search ? `?${search}` : location.pathname)
 }
 
-export const visible = (projects: ProjectView[], f: Filters) =>
-	projects.filter((p) => (f.retired || p.lifecycle.state !== 'retired') && (!f.type || p.pluginType === f.type) && matches(p, f.q))
+/** What a browse page lists: plugins, filtered by plugin type, or templates, filtered by kind. */
+interface Listing {
+	type: ProjectType
+	noun: [string, string]
+	/** The value the type filter compares. */
+	group: (p: ProjectView) => string | undefined
+	label: (p: ProjectView) => string
+	path: (p: ProjectView) => string
+	none: string
+}
 
-function card(project: ProjectView) {
+const LISTINGS: Record<ProjectType, Listing> = {
+	plugin: {
+		type: 'plugin',
+		noun: ['plugin', 'plugins'],
+		group: (p) => p.pluginType,
+		label: (p) => typeLabel(p.pluginType),
+		path: pluginPath,
+		none: 'Try fewer words, or another type.',
+	},
+	template: {
+		type: 'template',
+		noun: ['template', 'templates'],
+		group: (p) => p.kind,
+		label: (p) => (p.kind ? kindLabel(p.kind) : 'Template'),
+		path: templatePath,
+		none: 'Try fewer words, or another kind.',
+	},
+}
+
+export const visible = (projects: ProjectView[], f: Filters, listing: Listing = LISTINGS.plugin) =>
+	projects.filter((p) => (f.retired || p.lifecycle.state !== 'retired') && (!f.type || listing.group(p) === f.type) && matches(p, f.q))
+
+function card(project: ProjectView, listing: Listing) {
 	const channel = defaultChannel(project)
 	const { state } = project.lifecycle
 	return h(
@@ -37,8 +68,8 @@ function card(project: ProjectView) {
 		h(
 			'div',
 			{ class: 'hv-row-main' },
-			h('span', { class: 'hv-row-kicker' }, typeLabel(project.pluginType), project.handle && ` · ${project.handle}`),
-			h('h2', { class: 'hv-row-title' }, h('a', { class: 'hv-row-link', href: pluginPath(project) }, project.publication.name)),
+			h('span', { class: 'hv-row-kicker' }, listing.label(project), project.handle && ` · ${project.handle}`),
+			h('h2', { class: 'hv-row-title' }, h('a', { class: 'hv-row-link', href: listing.path(project) }, project.publication.name)),
 			h('span', { class: 'hv-mono reg-card-id' }, project.name),
 			project.publication.description && h('p', { class: 'reg-card-blurb' }, project.publication.description),
 			h(
@@ -51,8 +82,11 @@ function card(project: ProjectView) {
 	)
 }
 
-export function browse() {
-	const root = document.querySelector<HTMLElement>('[data-screen=browse]')
+export const browse = () => browseOf(LISTINGS.plugin)
+export const browseTemplates = () => browseOf(LISTINGS.template)
+
+function browseOf(listing: Listing) {
+	const root = document.querySelector<HTMLElement>(`[data-screen=browse][data-type=${listing.type}]`)
 	if (!root) return
 	const list = root.querySelector<HTMLElement>('[data-slot=list]')!
 	const count = root.querySelector<HTMLElement>('[data-slot=count]')!
@@ -72,25 +106,25 @@ export function browse() {
 
 	const draw = () => {
 		if (!projects) return
-		const shown = visible(projects, filters)
-		count.textContent = `${shown.length} ${shown.length === 1 ? 'plugin' : 'plugins'}`
+		const shown = visible(projects, filters, listing)
+		count.textContent = `${shown.length} ${shown.length === 1 ? listing.noun[0] : listing.noun[1]}`
 		if (shown.length === 0) {
 			fill(
 				list,
 				h(
 					'div',
 					{ class: 'hv-state hv-state--empty' },
-					h('h2', { class: 'hv-state-title' }, 'No plugins match'),
-					h('div', { class: 'hv-state-body' }, h('p', null, 'Try fewer words, or another type.')),
+					h('h2', { class: 'hv-state-title' }, `No ${listing.noun[1]} match`),
+					h('div', { class: 'hv-state-body' }, h('p', null, listing.none)),
 				),
 			)
 			return
 		}
-		fill(list, h('ul', { class: 'reg-grid', role: 'list' }, shown.map(card)))
+		fill(list, h('ul', { class: 'reg-grid', role: 'list' }, shown.map((p) => card(p, listing))))
 	}
 
 	const load = () => {
-		allProjects().then(
+		allProjects(listing.type).then(
 			(found) => {
 				if (!alive) return
 				projects = found

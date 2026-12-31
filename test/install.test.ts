@@ -2,9 +2,8 @@
 // stand-in registry. Run `bun run build` first.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
-import { shellFor } from '../src/integrations/shell'
+import { serveSite } from './support/site'
 
-const DIST = new URL('../dist/', import.meta.url).pathname
 const DID = 'did:plc:registrytest0000000000000'
 const PLUGIN = `/plugins/example.test/example-plugin/`
 
@@ -27,20 +26,11 @@ const registry: Record<string, unknown> = {
 	'at.happyproto.registry.searchProjects': { projects: [project] },
 }
 
-let server: ReturnType<typeof Bun.serve>
+let server: ReturnType<typeof serveSite>
 let browser: Browser
 
 beforeAll(async () => {
-	server = Bun.serve({
-		port: 0,
-		hostname: '127.0.0.1',
-		async fetch(request) {
-			let path = shellFor(new URL(request.url).pathname) ?? new URL(request.url).pathname
-			if (path.endsWith('/')) path += 'index.html'
-			const file = Bun.file(DIST + decodeURIComponent(path))
-			return (await file.exists()) ? new Response(file) : new Response(Bun.file(`${DIST}404.html`), { status: 404 })
-		},
-	})
+	server = serveSite()
 	browser = await chromium.launch()
 })
 
