@@ -11,7 +11,7 @@
     "test:browser": "bun test ./test"
   },
   "dependencies": {
-    "@happyview/design-system": "1.16.0",
+    "@happyview/design-system": "1.18.0",
     "astro": "7.4.4",
     "micromark": "^4.0.2"
   },

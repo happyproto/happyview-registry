@@ -19,8 +19,8 @@ export const docs = {
 export const nav = [
 	{ key: 'plugins', label: 'Plugins', href: '/' },
 	{ key: 'templates', label: 'Templates', href: '/templates/' },
-	{ key: 'docs', label: 'Docs', href: `${HAPPYVIEW}/docs/` },
-	{ key: 'blog', label: 'Blog', href: `${HAPPYVIEW}/blog/` },
+	{ key: 'docs', label: 'HappyView docs', href: `${HAPPYVIEW}/docs/` },
+	{ key: 'blog', label: 'HappyView blog', href: `${HAPPYVIEW}/blog/` },
 	{ key: 'github', label: 'GitHub', href: repo.happyview },
 ] as const satisfies readonly SiteLink[]
 
