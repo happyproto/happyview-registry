@@ -1,15 +1,17 @@
 # registry.happyproto.at
 
-The HappyView registry, for browsing: every plugin, what it can do, and an Install button that opens it on your own instance's dashboard; and every template, with what it adds to a project.
+The HappyView registry, for browsing: what the registry is, every plugin, what it can do, and an Install button that opens it on your own instance's dashboard; and every template, with what it adds to a project.
 
 The site is a static shell. Plugin data comes from the registry (`https://api.happyproto.at/xrpc/`) in the browser on each visit, so a newly published plugin or version shows up without a deploy.
 
 ## Pages
 
-- `/`: every plugin, with search, a type filter, and retired plugins on request. The filters are kept in the query string.
+- `/`: what the registry is, with a block for plugins and one for templates. An old plugin search link, `/?q=…`, `/?type=…`, or `/?retired=…`, goes on to `/plugins/` with its query string.
+- `/plugins/`: every plugin, with search, a type filter, and retired plugins on request. The filters are kept in the query string.
 - `/plugins/<did or handle>/<name>/`: one plugin. Every such path is the same file, `/plugins/view/index.html`, served by a 200 rewrite in `dist/_redirects` (see `src/integrations/shell.ts`). The dev server does the same rewrite.
 - `/templates/`: every template, with search, a kind filter, and retired templates on request.
 - `/templates/<did or handle>/<name>/`: one template: its facts, screenshots, the XRPCs, lexicons, and plugins it brings, its variables, and its versions. These paths share `/templates/view/index.html` the same way.
+- `/docs/`: installing, writing, and publishing plugins and templates. Each page is Markdown in `src/pages/docs/`, laid out by `src/layouts/Docs.astro`, and listed in the docs nav in `src/docs-nav.ts`.
 
 ## Install
 

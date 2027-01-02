@@ -7,15 +7,16 @@ import RouterHead from '../components/RouterHead.astro'
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
 import InstallDialog from '../components/InstallDialog.astro'
+import type { Section } from '../site'
 
 interface Props {
   title: string
   description: string
   /** Leaves the canonical link off, for the shell every plugin or template page shares. */
   shell?: boolean
-  current?: 'plugins' | 'templates'
+  current?: Section
 }
-const { title, description, shell = false, current = 'plugins' } = Astro.props
+const { title, description, shell = false, current } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 ---
 

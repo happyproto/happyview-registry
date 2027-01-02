@@ -1,0 +1,41 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+// The page's h2s, beside the text on wide screens. `fold` draws the same list
+// folded above the text for narrower screens; docs.css shows one or the other.
+interface Props {
+  headings: MarkdownHeading[]
+  fold?: boolean
+}
+const { headings, fold = false } = Astro.props
+const id = fold ? 'docs-toc-fold-label' : 'docs-toc-label'
+const list = headings.map((heading) => ({ href: `#${heading.slug}`, text: heading.text }))
+---
+
+{
+  fold ? (
+    <nav class="docs-toc docs-toc-fold" aria-labelledby={id}>
+      <details class="hv-disclosure">
+        <summary class="docs-nav-label" id={id}>On this page</summary>
+        <ul role="list">
+          {list.map((item) => (
+            <li>
+              <a href={item.href}>{item.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </nav>
+  ) : (
+    <nav class="docs-toc" aria-labelledby={id}>
+      <p class="docs-nav-label" id={id}>On this page</p>
+      <ul role="list">
+        {list.map((item) => (
+          <li>
+            <a href={item.href}>{item.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
