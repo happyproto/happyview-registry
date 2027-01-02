@@ -1,6 +1,5 @@
-/* The site's chrome on HappyUI: the header, the theme switch, and the
-   footer. Rules that override HappyUI start at .hv-root to win in either
-   sheet order across a swap. */
+/* The site's footer on HappyUI. Rules that override HappyUI start at
+   .hv-root to win in either sheet order across a swap. */
 
 body {
   margin: 0;
@@ -9,17 +8,9 @@ body {
   scrollbar-color: var(--hv-border) transparent;
 }
 
-.hv-root .hv-site-header,
 .hv-root .hv-site-footer {
   font-size: var(--hv-text-sm);
   line-height: 1.4;
-}
-
-@media (pointer: coarse) {
-  .hv-root .hv-theme-switch label {
-    inline-size: 36px;
-    block-size: 36px;
-  }
 }
 
 .hv-root .hv-site-footer-base p {
