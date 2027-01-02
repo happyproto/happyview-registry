@@ -1,41 +1,238 @@
 ---
-import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
-import SearchField from '@happyview/design-system/astro/SearchField.astro'
-import Segmented from '@happyview/design-system/astro/Segmented.astro'
-import State from '@happyview/design-system/astro/State.astro'
-import Switch from '@happyview/design-system/astro/Switch.astro'
+import Button from '@happyview/design-system/astro/Button.astro'
+import Icon from '@happyview/design-system/astro/Icon.astro'
+import SectionIntro from '@happyview/design-system/astro/SectionIntro.astro'
+import SiteSection from '@happyview/design-system/astro/SiteSection.astro'
+import type { Icon24Name } from '@happyview/design-system/behaviors'
 import Base from '../layouts/Base.astro'
-import '../styles/registry.css'
+import { docs, happyviewDocs, repo } from '../site'
 
-const types = [
-  { value: '', label: 'All' },
-  { value: 'library', label: 'Library' },
-  { value: 'auth', label: 'Auth' },
-  { value: 'interpreter', label: 'Interpreter' },
+interface Link {
+  label: string
+  href: string
+}
+interface Feature {
+  id: string
+  icon: Icon24Name
+  title: string
+  blurb: string
+  browse: Link
+  links: Link[]
+}
+
+const features: Feature[] = [
+  {
+    id: 'plugins',
+    icon: 'plug',
+    title: 'Plugins',
+    blurb:
+      'WebAssembly modules a HappyView instance loads: interpreters that run scripts in one language, libraries that scripts call, and auth plugins that link an account on another platform. Each plugin’s page lists the capabilities it asks for before you install it.',
+    browse: { label: 'Browse plugins', href: '/plugins/' },
+    links: [
+      { label: 'Installing plugins', href: docs.plugins },
+      { label: 'Writing a plugin', href: docs.writingPlugins },
+      { label: 'Publishing a plugin', href: docs.publishingPlugins },
+    ],
+  },
+  {
+    id: 'templates',
+    icon: 'stack',
+    title: 'Templates',
+    blurb:
+      'Versioned packages of lexicons, scripts, jobs, and settings for one kind of app, such as bookmarks or events. Installing one merges its files into a HappyView project and adds the plugins it needs. Each template’s page lists the XRPCs, lexicons, and variables it brings.',
+    browse: { label: 'Browse templates', href: '/templates/' },
+    links: [
+      { label: 'Installing templates', href: docs.templates },
+      { label: 'Writing a template', href: docs.writingTemplates },
+      { label: 'Publishing a template', href: docs.publishingTemplates },
+    ],
+  },
 ]
+
+const publish = ['hpy registry login', 'hpy registry plugin publish', 'hpy registry template publish']
 ---
 
-<Base title="HappyView plugins" description="Find HappyView plugins: libraries, sign-in providers, and script interpreters, with what each one can do. Install them on your own instance.">
-  <div class="reg-page" data-screen="browse" data-type="plugin">
-    <PageIntro
-      title="Plugins"
-      lede="Libraries, sign-in providers, and script languages for HappyView, published on atproto. Each page shows what a plugin can reach before you install it."
-    />
-    <div class="reg-toolbar">
-      <SearchField label="Search plugins" hideLabel wide placeholder="Search by name, keyword, or publisher" data-filter="q" />
-      <Segmented label="Plugin type" options={types} value="" data-filter="type" />
-      <Switch label="Show retired" data-filter="retired" class="reg-retired" />
+<Base current="home" title="HappyView registry: plugins and templates" description="Find HappyView plugins and templates published on atproto, see what each one does, and install them on your own instance or project.">
+  <script is:inline slot="head">
+    if (/[?&](q|type|retired)=/.test(location.search)) location.replace('/plugins/' + location.search)
+  </script>
+  <section class="home-hero" aria-labelledby="hero-title">
+    <h1 class="hv-display" id="hero-title">Plugins and templates <span class="hv-display-accent">for HappyView.</span></h1>
+    <p class="home-lede">
+      Publishers keep their HappyView plugins and templates in their own atproto repositories. The registry indexes them, so you can find one, check what it does before you install it, and follow its releases.
+    </p>
+  </section>
+
+  <ul class="home-features" role="list">
+    {
+      features.map((feature) => (
+        <li class="hv-row hv-card home-feature">
+          <div class="hv-row-main">
+            <h2 class="home-feature-title" id={`${feature.id}-title`}>
+              <Icon grid={24} name={feature.icon} />
+              {feature.title}
+            </h2>
+            <p class="home-feature-blurb">{feature.blurb}</p>
+            <ul class="home-feature-links" role="list">
+              {feature.links.map((link) => (
+                <li><a href={link.href}>{link.label}</a></li>
+              ))}
+            </ul>
+            <div class="home-feature-foot">
+              <Button variant="primary" href={feature.browse.href} icon="arrow" iconAt="end">{feature.browse.label}</Button>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <SiteSection split labelledby="atproto-title">
+    <SectionIntro id="atproto-title" title="Published on atproto" icon="network">
+      <p>Every plugin and template is a set of <code>software.release</code> records in its publisher’s repository. The registry at <code>api.happyproto.at</code> reads those records and serves them to this site, to HappyView, and to <code>hpy</code>.</p>
+    </SectionIntro>
+    <ul class="home-points" role="list">
+      <li><strong>Channels.</strong> A project points up to three channels at its versions: <code>latest</code> for releases, and <code>beta</code> and <code>alpha</code> for prereleases. An install follows a channel unless you pin a version.</li>
+      <li><strong>Lifecycle.</strong> The publisher can mark a version deprecated, unavailable, or retired, with a reason. Unavailable and retired versions can’t be installed.</li>
+      <li><strong>Fixed versions.</strong> A published version never changes. Each one names its files by CID, and HappyView refuses bytes that don’t match.</li>
+      <li>
+        <strong>Your instance decides.</strong> Installing happens on your HappyView instance or in your project, after you review what it asks for. The <a href={happyviewDocs.index}>HappyView docs</a> cover how an instance runs plugins and how a project records the <a href={happyviewDocs.templates}>templates it installs</a>.
+      </li>
+    </ul>
+  </SiteSection>
+
+  <SiteSection split labelledby="publish-title">
+    <SectionIntro id="publish-title" title="Publish your own" icon={{ grid: 24, name: 'publish' }}>
+      <p>Sign in with your atproto account, and <code>hpy</code> publishes from your plugin’s or template’s directory to your own repository. The starter repositories come with tests and a release workflow that publishes on every merge.</p>
+    </SectionIntro>
+    <div class="home-publish">
+      <pre class="home-code"><code>{publish.map((line) => <span><span class="home-prompt" aria-hidden="true">$ </span>{line}{'\n'}</span>)}</code></pre>
+      <ul class="home-feature-links" role="list">
+        <li><a href={docs.publishingPlugins}>Publishing a plugin</a></li>
+        <li><a href={docs.publishingTemplates}>Publishing a template</a></li>
+        <li><a href={repo.pluginStarter}>happyproto/plugin-starter</a></li>
+        <li><a href={repo.templateStarter}>happyproto/template-starter</a></li>
+      </ul>
     </div>
-    <p class="reg-count hv-sub" role="status" data-slot="count"></p>
-    <div data-slot="list">
-      <State kind="skeleton" label="Reading the registry" rows={6} />
-    </div>
-  </div>
+  </SiteSection>
 </Base>
 
-<script>
-  import { onPage } from '@happyview/design-system/behaviors'
-  import { browse } from '../scripts/browse'
-
-  onPage(browse)
-</script>
+<style>
+  .home-hero {
+    display: grid;
+    gap: var(--hv-space-6);
+    padding-block: var(--hv-space-12) var(--hv-space-10);
+  }
+  @media (min-width: 1120px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: var(--hv-space-12);
+      padding-block: calc(2 * var(--hv-space-12)) var(--hv-space-12);
+    }
+  }
+  .home-lede {
+    margin: 0;
+    max-inline-size: 44ch;
+    color: var(--hv-muted);
+    font-size: var(--hv-text-md);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .home-features {
+    display: grid;
+    gap: var(--hv-space-4);
+    margin: 0 0 var(--hv-space-12);
+    padding: 0;
+  }
+  @media (min-width: 720px) {
+    .home-features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .home-feature .hv-row-main {
+    gap: var(--hv-space-4);
+    padding: var(--hv-space-6);
+  }
+  .home-feature-title {
+    display: flex;
+    align-items: center;
+    gap: var(--hv-space-3);
+    margin: 0;
+    font-size: var(--hv-text-page);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .home-feature-title :global(svg) {
+    flex: none;
+    inline-size: 28px;
+    block-size: 28px;
+    color: var(--hv-accent);
+  }
+  .home-feature-blurb {
+    margin: 0;
+    color: var(--hv-muted);
+    font-size: var(--hv-text-sm);
+    line-height: 1.5;
+  }
+  .home-feature-links {
+    display: grid;
+    gap: var(--hv-space-2);
+    margin: 0;
+    padding: 0;
+    font-size: var(--hv-text-sm);
+  }
+  .home-feature-links a {
+    color: var(--hv-accent);
+    text-underline-offset: 0.2em;
+  }
+  .home-feature-foot {
+    margin-top: auto;
+    padding-top: var(--hv-space-4);
+    border-top: 1px solid var(--hv-divider);
+  }
+  .home-points {
+    display: grid;
+    gap: var(--hv-space-4);
+    margin: 0;
+    padding: 0;
+    color: var(--hv-muted);
+    font-size: var(--hv-text-sm);
+    line-height: 1.6;
+  }
+  .home-points strong {
+    color: var(--hv-fg);
+    font-weight: 500;
+  }
+  .home-points a {
+    color: var(--hv-accent);
+  }
+  .home-publish {
+    display: grid;
+    gap: var(--hv-space-6);
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .home-code {
+    margin: 0;
+    padding: var(--hv-space-4);
+    border: 1px solid var(--hv-border);
+    border-radius: var(--hv-radius);
+    background: var(--hv-well);
+    font-family: var(--hv-font-mono);
+    font-size: var(--hv-text-xs);
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .home-prompt {
+    color: var(--hv-muted);
+    user-select: none;
+  }
+  code {
+    font-family: var(--hv-font-mono);
+    font-size: 0.9em;
+  }
+  :global(.hv-section-intro-line) p {
+    margin: 0;
+  }
+</style>

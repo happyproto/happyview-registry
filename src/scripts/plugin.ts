@@ -62,8 +62,8 @@ function header(project: ProjectView) {
 			h(
 				'ol',
 				null,
-				h('li', null, h('a', { href: '/' }, 'plugins')),
-				h('li', null, h('a', { href: `/?q=${encodeURIComponent(project.handle ?? '')}`, class: 'hv-mono' }, publisher)),
+				h('li', null, h('a', { href: '/plugins/' }, 'plugins')),
+				h('li', null, h('a', { href: `/plugins/?q=${encodeURIComponent(project.handle ?? '')}`, class: 'hv-mono' }, publisher)),
 				h('li', null, h('span', { 'aria-current': 'page', class: 'hv-mono' }, project.name)),
 			),
 		),
@@ -121,7 +121,7 @@ function facts(project: ProjectView, featured: VersionView | undefined, manifest
 				project.authors.length === 1 ? 'Author' : 'Authors',
 				h('ul', { class: 'reg-inline', role: 'list' }, project.authors.map((a) => h('li', null, safeHttpUrl(a.url) ? h('a', { href: safeHttpUrl(a.url), rel: 'nofollow ugc' }, a.name) : a.name))),
 			),
-		project.keywords.length > 0 && fact('Keywords', h('ul', { class: 'reg-inline', role: 'list' }, project.keywords.map((k) => h('li', null, h('a', { href: `/?q=${encodeURIComponent(k)}` }, k))))),
+		project.keywords.length > 0 && fact('Keywords', h('ul', { class: 'reg-inline', role: 'list' }, project.keywords.map((k) => h('li', null, h('a', { href: `/plugins/?q=${encodeURIComponent(k)}` }, k))))),
 	)
 }
 

@@ -1,0 +1,83 @@
+---
+// A docs page: the docs nav, the page, and its h2s beside it on wide screens
+// or folded above it on narrow ones.
+import PageIntro from '@happyview/design-system/astro/PageIntro.astro'
+import type { MarkdownHeading } from 'astro'
+import DocsToc from '../components/DocsToc.astro'
+import { DOCS_NAV, docsGroup } from '../docs-nav'
+import { docs } from '../site'
+import Base from './Base.astro'
+import '../styles/docs.css'
+
+interface Page {
+  title: string
+  description: string
+  lede?: string
+}
+interface Props {
+  frontmatter: Page
+  headings: MarkdownHeading[]
+  url?: string
+}
+
+const { frontmatter: page, headings } = Astro.props
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`
+const group = docsGroup(path)
+const crumbs = [
+  { label: 'registry', href: '/' },
+  path === docs.index ? { label: 'docs' } : { label: 'docs', href: docs.index },
+  ...(group && path !== docs.index ? [{ label: group.label.toLowerCase() }] : []),
+]
+const sections = headings.filter((heading) => heading.depth === 2)
+const toc = sections.length > 1
+---
+
+<Base current="docs" title={`${page.title} · HappyView registry docs`} description={page.description}>
+  <div class="docs-read">
+    <nav class="docs-nav" aria-label="Docs">
+      {
+        DOCS_NAV.map((navGroup) => (
+          <div class="docs-nav-group">
+            <p class="docs-nav-label">{navGroup.label}</p>
+            <ul role="list">
+              {navGroup.items.map((item) => (
+                <li>
+                  <a href={item.path} aria-current={item.path === path ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+    <script is:inline>
+      ;(function () {
+        var show = function () {
+          var nav = document.querySelector('.docs-nav')
+          var here = nav && nav.querySelector('[aria-current="page"]')
+          if (here) nav.scrollLeft += here.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16
+        }
+        show()
+        if (document.fonts) document.fonts.ready.then(show)
+        addEventListener('load', show, { once: true })
+        document.addEventListener('astro:after-swap', show)
+      })()
+    </script>
+    <article class="docs-article">
+      <PageIntro title={page.title} crumbs={crumbs} lede={page.lede} />
+      {toc && <DocsToc headings={sections} fold />}
+      <div class="docs-prose">
+        <slot />
+      </div>
+    </article>
+    {
+      toc && (
+        <aside class="docs-aside">
+          <DocsToc headings={sections} />
+        </aside>
+      )
+    }
+  </div>
+</Base>

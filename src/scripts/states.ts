@@ -20,6 +20,6 @@ export function notFound() {
 		'div',
 		{ class: 'hv-state hv-state--empty' },
 		h('h1', { class: 'hv-state-title' }, 'No such plugin'),
-		h('div', { class: 'hv-state-body' }, h('p', null, 'The registry has no plugin at this address. ', h('a', { href: '/' }, 'See every plugin'), '.')),
+		h('div', { class: 'hv-state-body' }, h('p', null, 'The registry has no plugin at this address. ', h('a', { href: '/plugins/' }, 'See every plugin'), '.')),
 	)
 }
