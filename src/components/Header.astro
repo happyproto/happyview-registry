@@ -7,9 +7,8 @@ interface Props {
   current?: Section
 }
 const { current } = Astro.props
-const tag = current === 'plugins' || current === 'templates' ? current : 'registry'
 ---
 
-<TopBar tag={tag} home="/" section={{ label: 'Registry', links: [...nav], current }}>
+<TopBar tag="registry" home="/" section={{ label: 'Registry', links: [...nav], current }}>
   <a slot="section-actions" class="hv-button hv-button--sm" href={repo.happyview}><span class="hv-button-body"><Icon name="code" />GitHub</span></a>
 </TopBar>
